@@ -10,8 +10,25 @@ class Program
     // Пример: "  ким   АННА сергеевна " → "Ким Анна Сергеевна"
     static string Normalize(string raw)
     {
-        // TODO: напишите решение здесь
-        return "";
+        // Делим по пробелам, пустые куски (лишние пробелы) выбрасываем
+        string[] words = raw.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            // Двойная фамилия: каждую часть между дефисами делаем с заглавной
+            string[] parts = words[i].Split('-');
+            for (int j = 0; j < parts.Length; j++)
+                parts[j] = Capitalize(parts[j]);
+            words[i] = string.Join("-", parts);
+        }
+        return string.Join(" ", words);
+    }
+
+    // Первая буква заглавная, остальные строчные
+    static string Capitalize(string word)
+    {
+        if (word.Length == 0)
+            return word;
+        return word.Substring(0, 1).ToUpper() + word.Substring(1).ToLower();
     }
 
     // 2) Фамилия и инициалы: "Ахметова Айгерим Болатқызы" → "Ахметова А. Б."
@@ -19,8 +36,11 @@ class Program
     //    ФИО приходит уже в правильном виде (после Normalize).
     static string ShortName(string fullName)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string[] words = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string result = words[0]; // фамилия целиком
+        for (int i = 1; i < words.Length; i++)
+            result += " " + words[i][0] + "."; // от имени и отчества — первая буква и точка
+        return result;
     }
 
     // 3) Можно ли принять ФИО из анкеты? Сначала приведите строку через Normalize, затем проверьте:
@@ -31,8 +51,27 @@ class Program
     // Пример: " ким   анна " → true, "Ким А." → false (точка), "Kim Anna" → false (латиница)
     static bool IsValid(string raw)
     {
-        // TODO: напишите решение здесь
-        return false;
+        string fio = Normalize(raw);
+        if (fio == "")
+            return false;
+
+        string[] words = fio.Split(' ');
+        if (words.Length < 2 || words.Length > 3)
+            return false;
+
+        foreach (string word in words)
+        {
+            if (word.Length < 2)
+                return false;
+            if (word[0] == '-' || word[word.Length - 1] == '-')
+                return false;
+            foreach (char c in word.ToLower())
+            {
+                if (c != '-' && !Letters.Contains(c))
+                    return false;
+            }
+        }
+        return true;
     }
 
     static void Main(string[] args)
